@@ -7,6 +7,7 @@
     "postbuild": "node scripts/offline.mjs",
     "start": "python -m http.server 4173 --bind 127.0.0.1 --directory out",
     "test": "tsx --test tests/*.test.ts",
+    "test:live": "playwright test tests/live.spec.ts",
     "check": "tsc --noEmit"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     }
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.2.0",
     "@types/node": "^22",
     "@types/papaparse": "^5",
