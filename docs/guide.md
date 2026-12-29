@@ -12,6 +12,7 @@ Use this guide to run an exam from start to finish. If you only have a few minut
 | Create an exam, assign students and choose a hall | [Admin walkthrough](#admin-walkthrough) |
 | Find a desk, print a slip or add a calendar event | [Student walkthrough](#student-walkthrough) |
 | Scan a slip, check ID and record attendance | [Invigilator walkthrough](#invigilator-walkthrough) |
+| Scan a QR code between two devices | [Phone and laptop demo](#qr-scanning-with-a-phone-and-laptop) |
 | Change a seat, close a hall or export reports | [Managing exam day](#managing-exam-day) |
 | Use notifications, help, backups and offline access | [Shared tools](#shared-tools) |
 | Install, understand, test or deploy the code | [Implementation](#implementation) |
@@ -19,7 +20,7 @@ Use this guide to run an exam from start to finish. If you only have a few minut
 
 ## Before you start
 
-- Use **one browser profile and the same website address** throughout. The three portals share one local workspace. Another browser, phone or local server will have its own data and different slip references.
+- For the walkthrough, use **one browser profile and the same website address** so the three portals share one workspace. For a camera demonstration, follow the [phone and laptop setup](#qr-scanning-with-a-phone-and-laptop).
 - Use fictional data. Anyone using the workspace can switch roles. There are no passwords or real institutional accounts.
 - The menu showing **Student**, **Admin** or **Invigilator** changes roles. **Find a profile** lets you choose an individual student or invigilator. The initials at the top right open the account menu.
 - A **session** is one exam time slot. It can include several subjects, also called **papers**. A **USN** is the student's unique ID. A **hall** is a room. **C04** means row C, column 4.
@@ -146,11 +147,39 @@ Choose one of these methods. All three check the selected session and the invigi
 | Camera | Open the student's saved QR on another screen or print the slip. On the invigilator's device select **Start camera** and allow camera access. Keep the whole square in view with a light border and steady lighting. The camera stops when it reads a code. Use **Stop camera** to cancel. |
 | Reference | Copy the complete reference printed on the slip, including its prefix. Paste it into **Verification reference** and select **Verify seat**. |
 
-**For a two-device camera demo**, make the invigilator's browser the main workspace. Use that workspace to generate the student's slip first. Show the saved image on the other device. Opening a fresh demo on the other device generates different references.
-
 A match shows the **name, USN, paper and desk**. For Ritika, expect `DEMO001 · CS501 · Seat A02`. Compare these details with the student's ID. Scanning alone leaves attendance unchanged.
 
 For **No match**, check the date, time, assigned hall and latest slip. A readable code for another exam or an old seat must fail. For **No QR code found**, crop the picture or use the original PNG.
+
+### QR scanning with a phone and laptop
+
+**How can I demonstrate QR scanning if my phone and laptop have different data in local storage?**
+
+Each browser creates its own workspace in `localStorage`. Even when the student name and desk match, the QR reference can differ. The scanning device needs the same reference as the slip. Choose the setup that fits your demo.
+
+#### Option 1 — Scan with the laptop webcam
+
+This is the easiest setup. You only transfer an image.
+
+1. On the **laptop**, open **Student → My exams**, select the exam and choose **Save QR image**. Note the date, start time and hall.
+2. Transfer the saved PNG to your **phone** and open it full screen in the gallery. You can leave the website closed on the phone.
+3. Back on the **laptop**, use the same browser profile and switch to the invigilator assigned to that hall. Select the matching session, open **Verify slip → Start camera** and allow camera access.
+4. Hold the phone screen up to the webcam with the entire QR code visible.
+
+#### Option 2 — Scan with the phone camera
+
+Use this setup to keep the student portal open on the laptop and the invigilator portal open on the phone.
+
+> **Restoring a backup replaces the phone browser's workspace.** If you want to keep its records, [back them up first](#backups-and-reset). Use fictional data for the demo.
+
+1. On the **laptop**, publish the seats and go to **Admin → initials → Settings → Back up data**. Transfer the downloaded JSON file to your phone.
+2. On the **phone**, open the [live site](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/). Go to **Admin → initials → Settings → Restore backup**, select the laptop's JSON file, review the counts and confirm.
+3. On the **laptop**, switch to **Student**, open **My exams** and select the exam to display the QR slip.
+4. On the **phone**, switch to the assigned invigilator. Check the hall, date and start time. Open **Verify slip → Start camera**, allow camera access and point the phone at the laptop screen.
+
+**Expected result** — Both setups should show **Matches this session and hall**. Compare the name, USN, paper and desk with the student's ID before marking attendance.
+
+The backup is a one-time copy. Attendance stays on the device where you record it. If the laptop admin moves a student after the transfer, preserve any phone edits before restoring a fresh backup and use the student's latest slip.
 
 ### Record attendance and incidents
 

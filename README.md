@@ -22,6 +22,10 @@ The demo opens as **Aryan Kumar** (`DEMO-CS001`). Use the portal menu in the top
 
 Use **Find a profile** to look up another student or invigilator by name or ID. The sample campus includes 500 students, 20 invigilators, 15 halls and 12 sessions. Dates are relative to the day the demo starts.
 
+**[How can I demonstrate QR scanning with a phone and laptop if their local storage is different?](docs/guide.md#qr-scanning-with-a-phone-and-laptop)**
+
+The simplest setup is to generate and scan the slip on the laptop. The phone only needs to display the saved QR image. The guide also explains how to use the phone as the scanner.
+
 ## Planning an exam
 
 1. **Import students** under **Admin → Students → Import**. Use the [sample CSV](samples/students.csv) or the first sheet of an XLSX workbook up to 3 MB. Keep the six columns in order and use existing departments. Review validation errors before importing.
