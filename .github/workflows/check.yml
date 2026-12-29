@@ -1,4 +1,4 @@
-name: SeatFinder checks
+name: Exam Seat Finder checks
 on: [push, pull_request]
 permissions:
   contents: read

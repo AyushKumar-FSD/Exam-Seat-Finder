@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Menu, Action } from './menus'
+import { appName, filePrefix } from '../lib/brand'
 import { DB, Profile, Role, key, validate, who } from '../lib/model'
 import { seed, upgradeDemo } from '../lib/seed'
 import { AppContext, Modal, SearchBox, errorMessage } from './ui'
@@ -65,7 +66,7 @@ function Brand() {
   return (
     <span className="brand">
       <img width="37" height="37" src="/icon.svg" alt="" />
-      SeatFinder
+      <span>{appName}</span>
     </span>
   )
 }
@@ -264,7 +265,7 @@ export default function Home() {
           <p>Allow local storage and reload, or download the current data before resetting.</p>
           <button
             className="outline"
-            onClick={() => saveFile('seatfinder-recovery.json', raw.current || '', 'application/json')}
+            onClick={() => saveFile(filePrefix + '-recovery.json', raw.current || '', 'application/json')}
           >
             Download stored data
           </button>
@@ -334,7 +335,7 @@ export default function Home() {
     >
       <header className="site-header">
         <div className="topbar">
-          <button aria-label="SeatFinder home" onClick={() => go('Dashboard')}>
+          <button aria-label={appName + ' home'} onClick={() => go('Dashboard')}>
             <Brand />
           </button>
           <nav aria-label="Main">

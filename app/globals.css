@@ -326,11 +326,15 @@ hr {
 }
 .brand {
   font-size: 20px;
-  letter-spacing: -1px;
+  letter-spacing: -0.8px;
   font-weight: 755;
+  text-align: left;
+  text-wrap: balance;
+  line-height: 1.1;
   gap: 8px;
 }
 .brand img {
+  flex: none;
   width: 32px;
   height: 32px;
 }

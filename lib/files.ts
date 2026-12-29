@@ -12,6 +12,7 @@ import {
   ticket,
   studentSchema,
 } from './model'
+import { appName } from './brand'
 
 export function saveFile(name: string, contents: string | BlobPart, mime: string) {
   const url = URL.createObjectURL(new Blob([contents], { type: mime }))
@@ -34,7 +35,7 @@ export async function exportTable(title: string, columns: string[], rows: Row[],
   } else if (format === 'Excel') {
     const { default: Excel } = await import('exceljs')
     const book = new Excel.Workbook()
-    const page = book.addWorksheet('SeatFinder')
+    const page = book.addWorksheet(appName)
     page.addRows([columns, ...rows])
     page.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } }
     page.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF6549E8' } }
@@ -51,7 +52,7 @@ export async function exportTable(title: string, columns: string[], rows: Row[],
     doc
       .setFontSize(15)
       .setTextColor('#352b70')
-      .text('SeatFinder  /  ' + title, 14, 18, { maxWidth: doc.internal.pageSize.getWidth() - 28 })
+      .text(appName + '  /  ' + title, 14, 18, { maxWidth: doc.internal.pageSize.getWidth() - 28 })
     autoTable(doc, {
       head: [columns],
       body: rows,
@@ -121,7 +122,7 @@ export async function slip(db: DB, e: Exam, student: Student) {
     h = hallOf(db, s.hall)
   const doc = new jsPDF({ format: 'a5' })
   doc.setFillColor('#5f43e7').rect(0, 0, 148, 33, 'F')
-  doc.setFontSize(18).setTextColor('#ffffff').text('SeatFinder   /   Exam seat slip', 12, 21)
+  doc.setFontSize(18).setTextColor('#ffffff').text(appName + '   /   Seat slip', 12, 21)
   const values = [
     ['Student', student.name + '  /  ' + student.id],
     ['Subject', e.papers[student.id] + '  ' + subject(db, e.papers[student.id])],
@@ -145,7 +146,7 @@ export async function slip(db: DB, e: Exam, student: Student) {
       Math.max(y, 144) + 10,
       { lineHeightFactor: 1.6 },
     )
-  doc.setFontSize(9).text('Arrive 15 minutes early. Check SeatFinder for room changes.', 12, 199)
+  doc.setFontSize(9).text('Arrive 15 minutes early. Check ' + appName + ' for room changes.', 12, 199)
   doc.save(e.papers[student.id] + '-' + student.id + '-slip.pdf')
 }
 export function calendarFile(db: DB, e: Exam, id: string) {
@@ -158,7 +159,7 @@ export function calendarFile(db: DB, e: Exam, id: string) {
     [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//SeatFinder//Exams//EN',
+      'PRODID:-//' + appName + '//Exams//EN',
       'BEGIN:VEVENT',
       'UID:' + e.id + '-' + id + '@seatfinder.local',
       'DTSTAMP:' + stamp(new Date()),

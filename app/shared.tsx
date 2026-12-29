@@ -14,6 +14,7 @@ import {
 import { validate, notify, dateKey, DB } from '../lib/model'
 import { seed } from '../lib/seed'
 import { saveFile } from '../lib/files'
+import { filePrefix } from '../lib/brand'
 import { useApp, Confirm, Modal, Heading, Empty, timestamp, errorMessage } from './ui'
 
 export function Shared() {
@@ -191,7 +192,7 @@ export function Shared() {
                 <button
                   className="primary"
                   onClick={() =>
-                    saveFile('seatfinder-' + dateKey() + '.json', JSON.stringify(db), 'application/json')
+                    saveFile(filePrefix + '-' + dateKey() + '.json', JSON.stringify(db), 'application/json')
                   }
                 >
                   <Download />

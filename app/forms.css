@@ -675,13 +675,19 @@ h3,
     gap: 14px;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 860px) {
   .topbar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 0;
     padding-top: 10px;
   }
+  .topbar > button {
+    justify-self: start;
+    max-width: 100%;
+  }
   nav {
+    grid-column: 1 / -1;
     order: 1;
     width: 100%;
     gap: 24px;
@@ -689,6 +695,8 @@ h3,
   nav button {
     height: 44px;
   }
+}
+@media (max-width: 800px) {
   .content {
     padding-top: 22px;
     gap: 16px;
@@ -933,7 +941,7 @@ h3,
 }
 @media (max-width: 480px) {
   .brand {
-    font-size: 18px;
+    font-size: 16px;
     gap: 6px;
   }
   .brand img {
@@ -1024,7 +1032,7 @@ h3,
     gap: 4px;
   }
   .brand {
-    font-size: 16px;
+    font-size: 15px;
     gap: 4px;
   }
   .brand img {

@@ -1,8 +1,10 @@
-# SeatFinder · Exam Seat Finder 2.0
+# Exam Seat Finder
 
-A browser-only demonstration of exam scheduling, seat allocation and attendance by Ayush Kumar. The sample campus, students and staff are fictional. This independent portfolio project has no institutional affiliation.
+Students can check their exam schedule, find their desk on a hall map and download a seat slip. Administrators can assign seats and invigilators can verify slips and record attendance.
 
-![Illustration of the SeatFinder demo campus](public/campus.svg)
+Built by Ayush Kumar as an independent project with no institutional affiliation. The app uses fictional campus data and saves changes in your browser.
+
+![Illustration of the sample campus](public/campus.svg)
 
 ## Run locally
 
@@ -19,7 +21,7 @@ Open [localhost on port 3000](http://localhost:3000). No API keys, account creat
 
 ## Try all three portals
 
-SeatFinder opens as Aryan Kumar (demo USN `DEMO-CS001`) on first use. The top-right portal menu switches between the three demo roles. Choose **Find a profile** to search by name, USN or staff ID. Select your initials for settings, help, dark mode or logout.
+The app opens with the student profile for Aryan Kumar (USN `DEMO-CS001`). The top-right portal menu switches between the three demo roles. Choose **Find a profile** to search by name, USN or staff ID. Select your initials for settings, help, dark mode or logout.
 
 1. **Student** — Open the next exam, view the highlighted desk, follow the campus guide and save a PDF. Select **Seat slip** on the overview or open any entry in **My exams** for its QR code, reference and calendar file.
 2. **Invigilator** — Choose the first sample invigilator and the same exam. In **Verify slip**, paste the reference, upload a QR image or use the camera. Check the student ID, then open **Attendance** to see the roster and mark students present or absent.
@@ -54,6 +56,6 @@ npm start
 
 The production build exports a static site to `out/`. The optional `npm start` preview uses Python 3 at [127.0.0.1 on port 4173](http://127.0.0.1:4173/). Any static host serving `out/` at the site root works. The production service worker caches the interface and export libraries after the first successful online load. Offline support depends on browser caching. Download a seat slip for an independent copy.
 
-The shared record is `esf_workspace_v2` in localStorage. Theme preference is stored separately. Session storage keeps each tab’s demo identity. Port, hostname and browser profile determine which data you see. Clearing site data deletes the workspace. Back up before changing origins or resetting. Keep only fictional records here. The role picker simulates permissions and anyone with local access can read or change the data. There is no remote authentication, cross-device sync, or production privacy guarantee.
+All three portals share one workspace in localStorage. Theme preference is stored separately. Session storage keeps each tab’s demo identity. Port, hostname and browser profile determine which data you see. Clearing site data deletes the workspace. Back up before changing origins or resetting. Keep only fictional records here. The role picker simulates permissions and anyone with local access can read or change the data. There is no remote authentication, cross-device sync, or production privacy guarantee.
 
 [MIT License](LICENSE)
