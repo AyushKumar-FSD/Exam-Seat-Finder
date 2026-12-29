@@ -1,6 +1,8 @@
 import { Choice } from './menus'
-import { useMemo, useState } from 'react'
-import { Armchair, CheckCircle2, CircleAlert, DoorClosed, Send, Users, WandSparkles } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Armchair, ArrowLeftRight, CheckCircle2, CircleAlert, DoorClosed, Send, Users, WandSparkles, X,
+} from 'lucide-react'
 import {
   allocate,
   cap,
@@ -29,8 +31,7 @@ function Planner({ original }: { original: Exam }) {
   const [hallId, view] = useState('')
   const [closed, shut] = useState('')
   const [query, search] = useState('')
-  const [usn, pick] = useState('')
-  const [desk, choose] = useState<number>()
+  const [selection, select] = useState<{ id: string; moving?: boolean; target?: number }>()
   const e = draft || original
   const expired = ends(e) < now
   const hall = hallOf(db, e.rooms.includes(hallId) ? hallId : e.rooms[0])
@@ -49,7 +50,38 @@ function Planner({ original }: { original: Exam }) {
     (h) => !e.rooms.includes(h.id) && !db.exams.some((b) => overlaps(e, b) && b.rooms.includes(h.id)),
   )
   const people = db.students.filter((s) => e.papers[s.id])
+  const usn = selection?.id || ''
   const selected = people.find((s) => s.id === usn)
+  const source = e.seats[usn]
+  const location = source ? source.hall + ' / ' + seatName(hallOf(db, source.hall), source.n) : 'Unassigned'
+  const moving = !expired && selection?.moving
+  const target = moving ? selection.target : undefined
+  const partner = target ? people.find((s) => s.id === occupied[target]) : undefined
+  const destination = target ? hall.id + ' / ' + seatName(hall, target) : ''
+
+  useEffect(() => {
+    if (!selection || target || closed) return
+    function dismiss(event: PointerEvent) {
+      if (
+        event.button === 0 &&
+        event.target instanceof Element &&
+        !document.querySelector('.popup, .modal') &&
+        !event.target.closest('button, input, label, summary, .seat-details, .toast')
+      )
+        select(undefined)
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('.popup, .modal'))
+        select(undefined)
+    }
+    // Radix removes the hall options on pointerup, before the click reaches the page.
+    document.addEventListener('pointerup', dismiss, true)
+    window.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerup', dismiss, true)
+      window.removeEventListener('keydown', escape)
+    }
+  }, [selection, target, closed])
   const matches = people.filter((s) =>
     (s.id + ' ' + s.name).toLowerCase().includes(query.toLowerCase().trim()),
   )
@@ -74,8 +106,7 @@ function Planner({ original }: { original: Exam }) {
       if (old && old.hall === s.hall && old.n === s.n) seats[id] = old
     }
     stage({ ...next, seats })
-    pick('')
-    choose(undefined)
+    select(undefined)
   }
   function commit(publish: boolean) {
     if (
@@ -86,26 +117,37 @@ function Planner({ original }: { original: Exam }) {
       })
     ) {
       stage(undefined)
-      pick('')
-      choose(undefined)
+      select(undefined)
     }
   }
-  function move(n: number) {
-    if (!selected || expired) return
-    if (!available(hall, n, selected))
-      return flash('Select an available desk matching the accessibility requirement.')
-    const other = occupied[n],
-      old = e.seats[usn]
-    if (other === usn) return
-    const seats = { ...e.seats }
-    if (other) {
-      const person = people.find((s) => s.id === other)!
-      if (!old || !available(hallOf(db, old.hall), old.n, person))
-        return flash('Choose an empty desk or a compatible swap.')
-      seats[other] = { ...old, token: uniqueId() }
+  function inspectDesk(n: number) {
+    const id = occupied[n]
+    if (!moving || !selected || id === usn) {
+      select(id && id !== usn ? { id } : undefined)
+      if (!id) {
+        const type = hall.accessible.includes(n) ? 'Accessible' : 'Standard'
+        flash(`${seatName(hall, n)} · ${type} desk available`)
+      }
+      return
     }
-    seats[usn] = { hall: hall.id, n, token: uniqueId() }
+    if (!available(hall, n, selected))
+      return flash(selected.accessible ? 'Choose an accessible desk.' : 'Choose a standard desk.')
+    if (id && !source) return flash('Choose an empty desk for an unassigned student.')
+    if (id && !available(hallOf(db, source.hall), source.n, people.find((s) => s.id === id)!))
+      return flash('The other student needs a different type of desk.')
+    select({ id: usn, moving: true, target: n })
+  }
+  function cancelMove() {
+    if (source) view(source.hall)
+    select({ id: usn })
+  }
+  function previewMove() {
+    if (!target || !selected) return
+    const seats = { ...e.seats }
+    if (partner) seats[partner.id] = { ...source, token: uniqueId() }
+    seats[usn] = { hall: hall.id, n: target, token: uniqueId() }
     show({ ...e, seats })
+    select({ id: usn })
   }
   function relocate() {
     const remaining = e.rooms.filter((r) => r !== closed)
@@ -228,11 +270,17 @@ function Planner({ original }: { original: Exam }) {
           )}
           <div className="between">
             <b>
-              {e.rule} plan {draft && ' · ' + changed + ' seats changed'}
+              {e.rule} plan {draft && ` · ${changed} ${changed === 1 ? 'seat' : 'seats'} changed`}
             </b>
             <div className="row wrap">
               {draft && (
-                <button className="link" onClick={() => stage(undefined)}>
+                <button
+                  className="link"
+                  onClick={() => {
+                    stage(undefined)
+                    select(undefined)
+                  }}
+                >
                   Discard preview
                 </button>
               )}
@@ -298,17 +346,17 @@ function Planner({ original }: { original: Exam }) {
           )}
         </section>
       )}
-      <div className="split">
+      <div className="split seat-planner">
         <section className="card pad stack">
           <div className="between">
-            <h3>Room layout</h3>
+            <h3>{moving ? 'Choose a desk' : 'Room layout'}</h3>
             <Choice
               label="Preview hall"
               value={hall.id}
               options={e.rooms.map((r) => ({ value: r, label: 'Hall ' + r }))}
               onChange={(r) => {
                 view(r)
-                choose(undefined)
+                if (!moving) select(undefined)
               }}
             />
           </div>
@@ -318,45 +366,53 @@ function Planner({ original }: { original: Exam }) {
           <DeskMap
             hall={hall}
             occupied={occupied}
-            mine={e.seats[usn]?.hall === hall.id ? e.seats[usn].n : undefined}
-            onClick={(n) => {
-              if (selected && !expired) move(n)
-              else {
-                choose(n)
-                if (occupied[n]) pick(occupied[n])
-              }
+            mine={source?.hall === hall.id ? source.n : undefined}
+            onClick={inspectDesk}
+          />
+        </section>
+        <section className="card pad stack seat-lookup">
+          <h3>Student lookup</h3>
+          <SearchBox
+            value={query}
+            set={(value) => {
+              search(value)
+              select(undefined)
             }}
           />
-          {desk && !selected && <p>{seatName(hall, desk)} · No occupant</p>}
-        </section>
-        <section className="card pad stack">
-          <h3>{expired ? 'Student lookup' : 'Move or swap a seat'}</h3>
-          <SearchBox value={query} set={search} />
           {selected ? (
-            <div className="hint stack">
-              <b>
-                {selected.name} · {selected.id}
-              </b>
-              <p>
-                {e.papers[usn]} · {selected.accessible ? 'Accessible' : 'Standard'} desk ·{' '}
-                {e.seats[usn]
-                  ? e.seats[usn].hall + ' / ' + seatName(hallOf(db, e.seats[usn].hall), e.seats[usn].n)
-                  : 'No seat'}
-              </p>
-              {!expired && (
-                <p>
-                  Select a hall and click a compatible desk to move this student or swap with its occupant.
-                </p>
+            <div className="hint stack seat-details" aria-live="polite">
+              <div className="between">
+                <span className="badge">{location}{draft && ' · Preview'}</span>
+                <button
+                  className="icon-btn"
+                  aria-label="Clear selection"
+                  title="Clear selection"
+                  onClick={() => select(undefined)}
+                >
+                  <X />
+                </button>
+              </div>
+              <div>
+                <h3>{selected.name}</h3>
+                <small>
+                  {usn} · {e.papers[usn]} · {selected.accessible ? 'Accessible' : 'Standard'} desk
+                </small>
+              </div>
+              {moving ? (
+                <>
+                  <p>
+                    {source
+                      ? 'Choose an empty desk to move or an assigned desk to swap.'
+                      : 'Choose an empty desk for this student.'}
+                  </p>
+                  <button className="outline" onClick={cancelMove}>Cancel</button>
+                </>
+              ) : !expired && (
+                <button className="primary" onClick={() => select({ id: usn, moving: true })}>
+                  <ArrowLeftRight />
+                  {source ? 'Move or swap' : 'Assign seat'}
+                </button>
               )}
-              <button
-                className="link"
-                onClick={() => {
-                  pick('')
-                  choose(undefined)
-                }}
-              >
-                Clear selection
-              </button>
             </div>
           ) : (
             <div className="stack scroll-list">
@@ -365,7 +421,7 @@ function Planner({ original }: { original: Exam }) {
                   className="between text-left"
                   key={s.id}
                   onClick={() => {
-                    pick(s.id)
+                    select({ id: s.id })
                     if (e.seats[s.id]) view(e.seats[s.id].hall)
                   }}
                 >
@@ -384,6 +440,29 @@ function Planner({ original }: { original: Exam }) {
           )}
         </section>
       </div>
+      {target && selected && (
+        <Modal title={partner ? 'Swap seats?' : source ? 'Move student?' : 'Assign seat?'} close={cancelMove}>
+          <div className="stack">
+            <div className="hint">
+              <b>{selected.name} · {usn}</b>
+              <p>{location} → {destination}</p>
+            </div>
+            {partner && (
+              <div className="hint">
+                <b>{partner.name} · {partner.id}</b>
+                <p>{destination} → {location}</p>
+              </div>
+            )}
+            <p>Students will see the change only after you publish the plan.</p>
+            <div className="row end wrap">
+              <button className="outline" onClick={cancelMove}>Cancel</button>
+              <button className="primary" onClick={previewMove}>
+                {partner ? 'Preview swap' : source ? 'Preview move' : 'Preview assignment'}
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
       {closed && (
         <Modal title="Emergency reallocation" close={() => shut('')}>
           <div className="stack">

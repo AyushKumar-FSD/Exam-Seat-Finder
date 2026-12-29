@@ -64,6 +64,7 @@ export function DeskMap({
   onClick?: (n: number) => void
   editable?: boolean
 }) {
+  const selectable = !!onClick && !editable
   return (
     <div className="map-area">
       <div className="desk-scroll">
@@ -94,7 +95,10 @@ export function DeskMap({
                   onClick={() => onClick?.(n)}
                   disabled={!onClick || (!editable && blocked)}
                   title={text + ' · ' + (occupied[n] || status)}
-                  aria-label={text + ' ' + status + (occupied[n] ? ' ' + occupied[n] : '')}
+                  aria-pressed={selectable ? mine === n : undefined}
+                  aria-label={
+                    text + ' ' + (selectable && mine === n ? 'selected' : status) + (occupied[n] ? ' ' + occupied[n] : '')
+                  }
                 >
                   <Icon />
                   {text}
@@ -113,10 +117,10 @@ export function DeskMap({
         </div>
       </div>
       <div className="legend">
-        {mine && (
+        {(mine || selectable) && (
           <span>
             <i className="yours" />
-            Your seat
+            {selectable ? 'Selected' : 'Your seat'}
           </span>
         )}
         <span>

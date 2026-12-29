@@ -192,9 +192,10 @@ The backup is a one-time copy. Attendance stays on the device where you record i
 
 ### Move or swap a seat
 
-1. In **Admin → Seating**, select the correct session. Under **Move or swap a seat**, search for the student's USN and select the result. You can also select an occupied desk.
-2. Choose **Preview hall**. Select a compatible empty desk to move the student, or an occupied desk to swap two compatible students. Standard and accessible seats must match each student's requirement.
-3. Review the changed seat count and warnings. Use **Clear selection** to choose another student. **Discard preview** abandons the proposed changes. **Publish plan → Confirm** makes the revision visible.
+1. In **Admin → Seating**, choose a session. Select an occupied desk or use **Student lookup** to search by name or USN. Select another desk to see its occupant. To clear the selection, tap blank space, tap the same desk again, press **Esc** or use **×**.
+2. Choose **Move or swap**. To change rooms, switch **Preview hall** now. Choose an empty desk to move the student or an occupied desk to swap seats. Both students must have the right desk type. For an unassigned student, choose **Assign seat** and an empty desk.
+3. Check the names and old and new desks. Choose **Preview move**, **Preview swap** or **Preview assignment** to update the preview. **Cancel** leaves it unchanged.
+4. Review the changed seat count and warnings. **Discard preview** returns to the saved plan. **Publish plan → Confirm** makes the changes visible to students. Completed sessions are read-only.
 
 Try moving Ritika from A02 to B02 in the example. Open her new slip and compare it with the saved PNG. The old code should fail and the new one should match. Unchanged desks keep their original references.
 
@@ -296,7 +297,7 @@ npm start
 - [Unit tests](../tests/seatfinder.test.ts) check seating, imports, schedule rules, data upgrades and references. The type check validates TypeScript. The build exports the site to `out/` and generates `sw.js` with the assets needed offline.
 - `npm start` uses Python 3 to serve the export at [127.0.0.1:4173](http://127.0.0.1:4173/). Use the same address before and after disconnecting.
 - To run the [browser checks](../tests/live.spec.ts) against the live demo, run `npx playwright install chromium --only-shell` once, then `npm run test:live`. The tests use temporary browser data and a virtual camera. Set `SITE_URL` to the full URL including the trailing slash to test another production build.
-- The [GitHub Actions workflow](../.github/workflows/check.yml) installs locked dependencies, runs tests and type checks, then exports the app. On `main` it publishes `out/` and runs the camera and offline checks against the deployed URL. The repository name supplies `NEXT_PUBLIC_BASE_PATH` so assets use the correct subfolder.
+- The [GitHub Actions workflow](../.github/workflows/check.yml) installs locked dependencies, runs tests and type checks, then exports the app. On `main` it publishes `out/` and checks tab alignment, seat selection, moves, swaps, QR scanning and offline use on the deployed site. The repository name supplies `NEXT_PUBLIC_BASE_PATH` so assets use the correct subfolder.
 - For your own fork, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Run **Exam Seat Finder** on `main`. Check **build**, **deploy** and **verify** in Actions. Open the Pages link from the deployment and repeat the quick demonstration.
 
 ## Troubleshooting

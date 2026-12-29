@@ -2,60 +2,60 @@
 
 [![Build and deploy](https://github.com/AyushKumar-FSD/Exam-Seat-Finder/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AyushKumar-FSD/Exam-Seat-Finder/actions/workflows/check.yml)
 
-Find your desk on a hall map, download a QR seat slip and check your exam schedule. Switch portals to plan seating, handle a hall closure or verify a student at the door.
+Organize exam seating, find your desk and verify QR slips at the door. The app runs in your browser, including offline after setup.
 
-**[Open the live demo](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/)** · **[Implementation and demonstration guide](docs/guide.md)** · [Run locally](#run-locally) · [Sample CSV](samples/students.csv)
+**[Open the demo](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/)** · [Step-by-step guide](docs/guide.md) · [Sample CSV](samples/students.csv) · [Run locally](#run-locally)
 
 [![Student dashboard showing Aryan’s next exam in hall A-101, seat C04, with upcoming papers and a calendar](docs/student-dashboard.jpg)](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/)
 
-## Try all three portals
+## Quick demo
 
-For a complete walkthrough, [create a three-student exam](docs/guide.md#admin-walkthrough), [find a desk](docs/guide.md#student-walkthrough) and [verify a slip](docs/guide.md#invigilator-walkthrough).
+Switch roles from the top right in one browser. Use **Find a profile** to search by name or ID. The sample campus has 500 students, 20 invigilators, 15 halls and 12 sessions.
 
-The demo opens as **Aryan Kumar** (`DEMO-CS001`). Use the portal menu in the top right to change roles. Stay in the same browser profile so all three portals see the same records.
+1. **Student** — Open **View seat map** as Aryan Kumar (`DEMO-CS001`). Find **C04** in hall **A-101**. Copy the reference from **Overview → Seat slip**.
+2. **Invigilator** — Match the date, time and hall. Paste the reference in **Verify slip**, choose **Verify seat**, check Aryan’s ID and mark him **Present**.
+3. **Admin** — Open **Seating** for the same session. Click C04, then another desk to see each student. Click blank space, reselect the desk or press **Esc** to clear.
 
-| Portal | Try this on a fresh demo |
-| --- | --- |
-| **Student** | Open **View seat map** for Data Structures & Algorithms. Find **C04** in hall **A-101**. Return to **Overview**, open **Seat slip** and copy the reference beside the QR code. |
-| **Invigilator** | Switch to **Invigilator** and open **Verify slip**. Select the same date and time, paste the reference and choose **Verify seat**. Check that Aryan and C04 appear together. |
-| **Admin** | Under **Seating**, select the same session and choose **Close a hall**. Select A-101, preview the changes and resolve any conflicts before publishing. Switch back to **Student** to see the new seat. The old slip expires. |
+## How it works
 
-Use **Find a profile** to look up another student or invigilator by name or ID. The sample campus includes 500 students, 20 invigilators, 15 halls and 12 sessions. Dates are relative to the day the demo starts.
+### [Admin](docs/guide.md#admin-walkthrough)
 
-**[How can I demonstrate QR scanning with a phone and laptop if their local storage is different?](docs/guide.md#qr-scanning-with-a-phone-and-laptop)**
+1. **Set up the campus** with departments, subjects, staff, buildings and halls. Add students individually or import [CSV](samples/students.csv) or XLSX files up to 3 MB.
+2. In **Exams → New session**, set the date, time and duration. Assign papers by student or group, select halls and save a draft. Assign duties under **More → Invigilators**. The app flags scheduling clashes.
+3. **Compare plans** for capacity, unassigned students, adjacent students taking the same paper and halls without staff. The planner skips blocked desks and reserves accessible desks for students who need them.
 
-The simplest setup is to generate and scan the slip on the laptop. The phone only needs to display the saved QR image. The guide also explains how to use the phone as the scanner.
+   | Plan | Seating rule |
+   | --- | --- |
+   | Sequential | Fill suitable desks in order by group. |
+   | Alternate | Try to seat students from different papers and departments next to each other. |
+   | Strict | Keep students taking the same paper apart horizontally and vertically. This may leave gaps. |
 
-## Planning an exam
+4. **[Adjust seats](docs/guide.md#move-or-swap-a-seat)** by desk, name or student ID (USN). Choose **Move or swap**, then an empty desk to move or an occupied one to swap. Check the names and desks before previewing. For unassigned students, choose **Assign seat**.
+5. **Publish the plan** after resolving conflicts and missing seats. Students receive notifications and changed seats get new QR codes. If a [hall closes](docs/guide.md#close-a-hall), relocate affected students, check duties and republish.
+6. **Track occupancy and activity**, resolve or reopen issues and [export reports](docs/guide.md#reports-and-issue-resolution). Excel, CSV and PDF exports cover students, seating, attendance, door notices, duties, department summaries and unassigned students.
 
-1. **Import students** under **Admin → Students → Import**. Use the [sample CSV](samples/students.csv) or the first sheet of an XLSX workbook up to 3 MB. Keep the six columns in order and use existing departments. Review validation errors before importing.
-2. **Create a session** under **Exams → New session**. Assign one paper per student, select halls and save a draft. Assign hall duties under **More → Invigilators**.
-3. **Preview the plan** under **Seating**. The app checks for blocked desks, missing assignments and clashes involving students, rooms or staff. Accessible desks are reserved for students who need easier access or extra space.
-4. **Publish and export**. Students can download PDF slips, add exams to their calendars and follow campus directions. Invigilators can scan a QR code, upload an image or enter a reference, then record attendance. Admins can export rosters and door notices from **More → Reports**.
+### [Student](docs/guide.md#student-walkthrough)
 
-<details>
-<summary>How the three seating rules work</summary>
+- Check the countdown, calendar and upcoming or past exams. Add an exam to your calendar with an `.ics` file.
+- Follow campus directions to the hall. Find your desk, entrance and exit on the seat map.
+- Show your latest slip and student ID. Save the QR as a PNG or download the printable PDF.
 
-- **Sequential** fills desks in hall order, one group at a time.
-- **Alternate** prioritizes larger groups and tries to separate neighbouring students by paper and department.
-- **Strict** prevents students taking the same paper from sitting directly beside, in front of or behind each other. It places one student at a time, so some students may remain unassigned even when another arrangement would fit. Try a manual move or add a hall and preview again.
+### [Invigilator](docs/guide.md#invigilator-walkthrough)
 
-When a hall closes, students in unaffected halls keep their seats and slip references. See the [allocation logic](lib/model.ts) and [tests](tests/seatfinder.test.ts).
+- Check duties and hall layouts. Scan a QR, upload its image or enter the reference. Verification checks the latest slip against the assigned hall and session.
+- Check ID, then mark **Present** or **Absent**. **Pending** clears a mark. Search, filter or export attendance and report incidents through **Help & support**.
 
-</details>
+## Offline use and data
 
-## Where the data lives
+> **Use fictional records only.** Anyone can switch roles. Records stay in this browser’s `localStorage`. Each tab keeps its profile in `sessionStorage`. Devices do not sync.
 
-> **Use fictional records only.** This is a browser demo. The portal switcher simulates roles, and anyone with access to the workspace can view or change its data.
-
-The app stores records in `localStorage`. Each tab keeps its selected profile in `sessionStorage`. The live site and a local development server have separate workspaces. Changes stay in that browser profile and do not sync across devices.
-
-- **Keep your edits** with **Admin → account menu → Settings → Back up data**. Use **Restore backup** to load a saved JSON file. Clearing site data or choosing **Reset demo data** removes local edits.
-- **Prepare for offline use** by opening the deployed app online first. Under your initials → **Settings**, wait for **Ready for offline use**. Save the QR image for scanning or download the PDF for printing. Camera scanning requires HTTPS or localhost and camera permission.
+- **Account menu** — Select your initials to switch themes, read FAQs, report issues or log out. Check the bell for updates. Before disconnecting, wait for **Ready for offline use** in **Settings**.
+- **Backups** — Use **Admin → initials → Settings → Back up data** before restoring, resetting or clearing site data. Restoring a JSON backup replaces the destination workspace.
+- **[How do I scan between a phone and laptop?](docs/guide.md#qr-scanning-with-a-phone-and-laptop)** Show the PNG on your phone and scan with the original laptop browser. To scan with your phone, restore the laptop backup there first. Allow camera access on HTTPS or localhost.
 
 ## Run locally
 
-Use Node.js 22 and npm. The demo runs without a database or API keys.
+Use Node.js 22 and npm. No database or API keys are required.
 
 ```sh
 git clone https://github.com/AyushKumar-FSD/Exam-Seat-Finder.git
@@ -64,22 +64,20 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The app uses Next.js, React, TypeScript and Tailwind CSS. Start with the [portal switcher](app/page.tsx), [sample data](lib/seed.ts) or [import and export helpers](lib/files.ts). The [original prototype](legacy/) is archived separately.
+Open [localhost:3000](http://localhost:3000). Built with Next.js, React, TypeScript and Tailwind CSS. [Explore the code](docs/guide.md#where-to-find-the-code).
 
 | Command | Purpose |
 | --- | --- |
-| `npm test` | Test seating, schedule conflicts, imports and saved data |
-| `npm run test:live` | [Test camera scanning and offline use](docs/guide.md#test-and-deploy) on the deployed site with Chromium |
-| `npm run check` | Check TypeScript types |
-| `npm run build` | Export the site to `out/` and prepare the offline cache |
-| `npm start` | Serve the build at [127.0.0.1:4173](http://127.0.0.1:4173/) using Python 3 |
+| `npm test` | Test seating rules, scheduling, imports and saved data |
+| `npm run check` | Check TypeScript |
+| `npm run build` | Export the site and offline assets to `out/` |
+| `npm start` | Serve the build at [127.0.0.1:4173](http://127.0.0.1:4173/) with Python 3 |
+| `npm run test:live` | [Check navigation, seat changes, QR scanning and offline use](docs/guide.md#test-and-deploy) in Chromium |
 
 ## GitHub Pages
 
-The [GitHub Actions workflow](.github/workflows/check.yml) runs tests, type checks and a production build on pushes and pull requests. Successful builds on `main` publish `out/` to [GitHub Pages](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/). The workflow sets `NEXT_PUBLIC_BASE_PATH` from the repository name so scripts, fonts and offline assets load under the project URL.
+[GitHub Actions](.github/workflows/check.yml) checks pushes and pull requests. Successful builds on `main` deploy to [GitHub Pages](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/) and run the browser tests. For a fork, choose **Settings → Pages → Source → GitHub Actions** and run the **Exam Seat Finder** workflow.
 
-For a fork, select **Settings → Pages → Build and deployment → Source → GitHub Actions** and run the **Exam Seat Finder** workflow on `main`.
+[Three-student walkthrough](docs/guide.md#admin-walkthrough) · [Troubleshooting](docs/guide.md#troubleshooting) · [Original prototype](legacy/) · [MIT License](LICENSE)
 
----
-
-Built by [Ayush Kumar](https://github.com/AyushKumar-FSD) as an independent project with a fictional campus. [MIT License](LICENSE)
+Built by [Ayush Kumar](https://github.com/AyushKumar-FSD) with a fictional campus.
