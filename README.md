@@ -1,14 +1,55 @@
 # Exam Seat Finder
 
-Students can check their exam schedule, find their desk on a hall map and download a seat slip. Administrators can assign seats and invigilators can verify slips and record attendance.
+[![Build and deploy](https://github.com/AyushKumar-FSD/Exam-Seat-Finder/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/AyushKumar-FSD/Exam-Seat-Finder/actions/workflows/check.yml)
 
-Built by Ayush Kumar as an independent project with no institutional affiliation. The app uses fictional campus data and saves changes in your browser.
+Find your desk on a hall map, download a QR seat slip and check your exam schedule. Switch portals to plan seating, handle a hall closure or verify a student at the door.
 
-![Illustration of the sample campus](public/campus.svg)
+**[Open the live demo](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/)** · [Try all three portals](#try-all-three-portals) · [Run locally](#run-locally) · [Sample CSV](samples/students.csv)
+
+[![Student dashboard showing Aryan’s next exam in hall A-101, seat C04, with upcoming papers and a calendar](docs/student-dashboard.jpg)](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/)
+
+## Try all three portals
+
+The demo opens as **Aryan Kumar** (`DEMO-CS001`). Use the portal menu in the top right to change roles. Stay in the same browser profile so all three portals see the same records.
+
+| Portal | Try this on a fresh demo |
+| --- | --- |
+| **Student** | Open **View seat map** for Data Structures & Algorithms. Find **C04** in hall **A-101**. Return to **Overview**, open **Seat slip** and copy the reference beside the QR code. |
+| **Invigilator** | Switch to **Invigilator** and open **Verify slip**. Select the same date and time, paste the reference and choose **Verify seat**. Check that Aryan and C04 appear together. |
+| **Admin** | Under **Seating**, select the same session and choose **Close a hall**. Select A-101, preview the changes and resolve any conflicts before publishing. Switch back to **Student** to see the new seat. The old slip expires. |
+
+Use **Find a profile** to look up another student or invigilator by name or ID. The sample campus includes 500 students, 20 invigilators, 15 halls and 12 sessions. Dates are relative to the day the demo starts.
+
+## Planning an exam
+
+1. **Import students** under **Admin → Students → Import**. Use the [sample CSV](samples/students.csv) or the first sheet of an XLSX workbook up to 3 MB. Keep the six columns in order and use existing departments. Review validation errors before importing.
+2. **Create a session** under **Exams → New session**. Assign one paper per student, select halls and save a draft. Assign hall duties under **More → Invigilators**.
+3. **Preview the plan** under **Seating**. The app checks for blocked desks, missing assignments and clashes involving students, rooms or staff. Accessible desks are reserved for students who need easier access or extra space.
+4. **Publish and export**. Students can download PDF slips, add exams to their calendars and follow campus directions. Invigilators can scan a QR code, upload an image or enter a reference, then record attendance. Admins can export rosters and door notices from **More → Reports**.
+
+<details>
+<summary>How the three seating rules work</summary>
+
+- **Sequential** fills desks in hall order, one group at a time.
+- **Alternate** prioritizes larger groups and tries to separate neighbouring students by paper and department.
+- **Strict** prevents students taking the same paper from sitting directly beside, in front of or behind each other. It places one student at a time, so some students may remain unassigned even when another arrangement would fit. Try a manual move or add a hall and preview again.
+
+When a hall closes, students in unaffected halls keep their seats and slip references. See the [allocation logic](lib/model.ts) and [tests](tests/seatfinder.test.ts).
+
+</details>
+
+## Where the data lives
+
+> **Use fictional records only.** This is a browser demo. The portal switcher simulates roles, and anyone with access to the workspace can view or change its data.
+
+The app stores records in `localStorage`. Each tab keeps its selected profile in `sessionStorage`. The live site and a local development server have separate workspaces. Changes stay in that browser profile and do not sync across devices.
+
+- **Keep your edits** with **Admin → account menu → Settings → Back up data**. Use **Restore backup** to load a saved JSON file. Clearing site data or choosing **Reset demo data** removes local edits.
+- **Prepare for offline use** by opening the deployed app online first. The service worker caches the app while browser storage is available. Download a PDF slip for a separate copy. Camera scanning requires HTTPS or localhost and camera permission.
 
 ## Run locally
 
-Use Node.js 22 and npm. Clone the repository, install locked dependencies and start development.
+Use Node.js 22 and npm. The demo runs without a database or API keys.
 
 ```sh
 git clone https://github.com/AyushKumar-FSD/Exam-Seat-Finder.git
@@ -17,45 +58,21 @@ npm ci
 npm run dev
 ```
 
-Open [localhost on port 3000](http://localhost:3000). No API keys, account creation, database or environment variables are required. The original static prototype is preserved under [legacy](legacy/).
+Open [localhost:3000](http://localhost:3000). The app uses Next.js, React, TypeScript and Tailwind CSS. Start with the [portal switcher](app/page.tsx), [sample data](lib/seed.ts) or [import and export helpers](lib/files.ts). The [original prototype](legacy/) is archived separately.
 
-## Try all three portals
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Test seating, schedule conflicts, imports and saved data |
+| `npm run check` | Check TypeScript types |
+| `npm run build` | Export the site to `out/` and prepare the offline cache |
+| `npm start` | Serve the build at [127.0.0.1:4173](http://127.0.0.1:4173/) using Python 3 |
 
-The app opens with the student profile for Aryan Kumar (USN `DEMO-CS001`). The top-right portal menu switches between the three demo roles. Choose **Find a profile** to search by name, USN or staff ID. Select your initials for settings, help, dark mode or logout.
+## GitHub Pages
 
-1. **Student** — Open the next exam, view the highlighted desk, follow the campus guide and save a PDF. Select **Seat slip** on the overview or open any entry in **My exams** for its QR code, reference and calendar file.
-2. **Invigilator** — Choose the first sample invigilator and the same exam. In **Verify slip**, paste the reference, upload a QR image or use the camera. Check the student ID, then open **Attendance** to see the roster and mark students present or absent.
-3. **Admin** — Open **Seating** and choose **Close a hall**. Review the number of moved students, resolve any remaining conflicts and publish. Switch back to the student to see the revised seat and notification. Previous references for moved seats expire.
-4. **Create an exam** — Select **Exams → New session**. Filter by department or semester, select a paper and assign the matching group. Repeat to register other papers at the same time. Select halls and save a draft. Assign staff in **More → Invigilators**, then preview and publish the plan in **Seating**. Open **More → Reports** to export room sheets, duty lists, attendance, department records, unassigned students and door notices.
-5. **Admin → Initials → Settings** — Download a JSON backup, restore a validated backup or reset the workspace. Resetting replaces all demo edits with fresh dates relative to today.
+The [GitHub Actions workflow](.github/workflows/check.yml) runs tests, type checks and a production build on pushes and pull requests. Successful builds on `main` publish `out/` to [GitHub Pages](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/). The workflow sets `NEXT_PUBLIC_BASE_PATH` from the repository name so scripts, fonts and offline assets load under the project URL.
 
-The sample workspace contains 500 students, 6 departments, 3 buildings, 15 halls, 48 subjects, 12 sessions and 20 staff. Each student has a different paper in every sample session. Times use the browser's local time zone. Campus directions are an illustrative diagram. The camera requires localhost or HTTPS and browser permission.
+For a fork, select **Settings → Pages → Build and deployment → Source → GitHub Actions** and run the **Exam Seat Finder** workflow on `main`.
 
-## Spreadsheet import
+---
 
-Use [the example file](samples/students.csv) or the template under Admin → Students → Import. CSV and the first sheet of an XLSX workbook are accepted up to 3 MB. Use the six columns in the order shown. The department must already exist. Correct errors in the preview before importing. Importing new students leaves existing exam registrations unchanged.
-
-## Allocation rules
-
-- **Sequential** fills hall desks in order by group.
-- **Alternate** prefers larger waiting groups while avoiding matching papers and departments at adjacent desks.
-- **Strict** skips any placement with the same subject immediately to the left, right, front or back. The algorithm is greedy and can leave students unassigned even when a different layout would fit. Add another hall, move students, or change the rule and preview again.
-- Blocked desks are excluded. Accessible desks are reserved for students who need them. Each student gets one paper per session. Overlapping sessions cannot share students, halls or staff. Manual swaps and bulk plans pass through the same validation.
-- Emergency moves retain existing seats in unaffected halls. Publication checks for missing assignments and collisions, then saves the complete plan in one local write.
-
-## Data, testing and offline access
-
-The Next.js and TypeScript app renders entirely in the browser. [lib/model.ts](lib/model.ts) holds validation and seating logic, [lib/seed.ts](lib/seed.ts) supplies fixtures and [lib/files.ts](lib/files.ts) handles QR, ICS, CSV, Excel and PDF output. The interface uses Tailwind CSS, Radix dialogs, Lucide icons, local Inter fonts and original SVG artwork.
-
-```sh
-npm test
-npm run check
-npm run build
-npm start
-```
-
-The production build exports a static site to `out/`. The optional `npm start` preview uses Python 3 at [127.0.0.1 on port 4173](http://127.0.0.1:4173/). Any static host serving `out/` at the site root works. The production service worker caches the interface and export libraries after the first successful online load. Offline support depends on browser caching. Download a seat slip for an independent copy.
-
-All three portals share one workspace in localStorage. Theme preference is stored separately. Session storage keeps each tab’s demo identity. Port, hostname and browser profile determine which data you see. Clearing site data deletes the workspace. Back up before changing origins or resetting. Keep only fictional records here. The role picker simulates permissions and anyone with local access can read or change the data. There is no remote authentication, cross-device sync, or production privacy guarantee.
-
-[MIT License](LICENSE)
+Built by [Ayush Kumar](https://github.com/AyushKumar-FSD) as an independent project with a fictional campus. [MIT License](LICENSE)
