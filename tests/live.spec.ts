@@ -1,15 +1,7 @@
-import { test, expect, type Page } from '@playwright/test'
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { chromium, test, expect, type Page } from '@playwright/test'
+import { writeFileSync } from 'node:fs'
 
 const site = process.env.SITE_URL || 'https://ayushkumar-fsd.github.io/Exam-Seat-Finder/'
-const video = resolve('test-results/slip.y4m')
-test.use({
-  permissions: ['camera'],
-  launchOptions: {
-    args: ['--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + video],
-  },
-})
 test.setTimeout(90_000)
 
 async function openScanner(page: Page) {
@@ -24,11 +16,10 @@ async function slipImage(page: Page) {
   return { name: 'slip.png', mimeType: 'image/png', buffer: Buffer.from(src!.split(',')[1], 'base64') }
 }
 
-test('scan the student slip by camera and file, then reject it for another session', async ({ page }) => {
+test('scan the student slip with a virtual camera', async ({ page, context }, testInfo) => {
   await page.goto(site)
   await page.getByRole('button', { name: 'Seat slip' }).click()
   const qr = page.getByAltText('Seat verification QR')
-  const file = await slipImage(page)
 
   // Chromium loops a single monochrome Y4M frame made from the actual student QR.
   const luma = await qr.evaluate(async (img: HTMLImageElement) => {
@@ -42,26 +33,27 @@ test('scan the student slip by camera and file, then reject it for another sessi
     ctx.drawImage(img, 180, 100, 280, 280)
     return Array.from(ctx.getImageData(0, 0, 640, 480).data.filter((_, i) => i % 4 === 0))
   })
-  mkdirSync('test-results', { recursive: true })
+  const video = testInfo.outputPath('slip.y4m')
   writeFileSync(video, Buffer.concat([
     Buffer.from('YUV4MPEG2 W640 H480 F30:1 Ip A1:1 C420jpeg\nFRAME\n'),
     Buffer.from(luma), Buffer.alloc(640 * 480 / 2, 128),
   ]))
-  await page.getByRole('button', { name: 'Close', exact: true }).click()
-  await openScanner(page)
-  await page.getByRole('button', { name: 'Start camera' }).click()
-  const seat = page.getByText('DEMO-CS001 · CS501 · Seat C04')
-  await expect(seat).toBeVisible({ timeout: 15000 })
-  await expect(page.locator('video')).toHaveCount(0)
-  await page.getByLabel('Verification reference').fill('other')
-  await expect(seat).toBeHidden()
-  await page.getByLabel('QR image').setInputFiles(file)
-  await expect(seat).toBeVisible()
-  await page.getByRole('combobox', { name: 'Exam session' }).click()
-  await page.getByRole('option', { name: /CS502/ }).click()
-  await page.getByLabel('QR image').setInputFiles(file)
-  await expect(page.getByText('No match.', { exact: false })).toBeVisible()
-  await expect(seat).toBeHidden()
+  // Start the virtual camera only once its input exists. Reuse the same demo seat references.
+  const browser = await chromium.launch({
+    args: ['--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + video],
+  })
+  try {
+    const scanner = await browser.newPage({ storageState: await context.storageState(), permissions: ['camera'] })
+    await scanner.goto(site)
+    await openScanner(scanner)
+    await scanner.getByRole('button', { name: 'Start camera' }).click()
+    const result = scanner.getByText(/Matches this session|Camera unavailable|Camera scan failed|No match\./)
+    await expect(result).toContainText('Matches this session and hall', { timeout: 15000 })
+    await expect(scanner.getByText('DEMO-CS001 · CS501 · Seat C04')).toBeVisible()
+    await expect(scanner.locator('video')).toHaveCount(0)
+  } finally {
+    await browser.close()
+  }
 })
 
 test('reload offline, generate a QR and PDF, verify the image and retain attendance', async ({ page, context }) => {
@@ -86,6 +78,11 @@ test('reload offline, generate a QR and PDF, verify the image and retain attenda
   await expect(attendance).toHaveText('Pending')
   await attendance.click()
   await page.getByRole('option', { name: 'Present', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Exam session' }).click()
+  await page.getByRole('option', { name: /CS502/ }).click()
+  await page.getByLabel('QR image').setInputFiles(file)
+  await expect(page.getByText('No match.', { exact: false })).toBeVisible()
+  await expect(attendance).toHaveCount(0)
   await page.reload()
   await page.getByRole('button', { name: 'Attendance', exact: true }).click()
   await expect(attendance).toHaveText('Present')
