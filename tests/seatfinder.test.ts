@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { seed, upgradeDemo } from '../lib/seed'
 import {
   allocate,
@@ -156,4 +157,20 @@ test('Excel student workbooks can be imported', async () => {
   const rows = await importStudents(new File([await book.xlsx.writeBuffer()], 'students.xlsx'), sample)
   assert.equal(rows[0].error, '')
   assert.equal(rows[0].student?.accessible, true)
+})
+test('the guide sample fits three students in one hall with accessible and separated desks', async () => {
+  const db = structuredClone(sample)
+  const csv = readFileSync('samples/students.csv', 'utf8')
+  const rows = await importStudents(new File([csv], 'students.csv'), db)
+  assert.deepEqual(rows.map((row) => row.error), ['', '', ''])
+  db.students.push(...rows.map((row) => row.student!))
+  const exam = db.exams[0]
+  exam.papers = { DEMO001: 'CS501', DEMO002: 'EC501', DEMO003: 'CS501' }
+  exam.rooms = ['A-101']
+  exam.duty = { 'A-101': 'INV101' }
+  exam.rule = 'Strict'
+  exam.seats = allocate(db, exam, exam.rule)
+  validate(db)
+  const hall = hallOf(db, 'A-101')
+  assert.deepEqual(rows.map(({ id }) => seatName(hall, exam.seats[id].n)), ['A02', 'A01', 'A04'])
 })

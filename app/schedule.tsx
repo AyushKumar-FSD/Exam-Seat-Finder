@@ -453,7 +453,8 @@ export function Sessions() {
             </p>
             <div className="between">
               <small>
-                {Object.keys(e.papers).length} students · {e.rooms.length} halls
+                {Object.keys(e.papers).length} {Object.keys(e.papers).length === 1 ? 'student' : 'students'} ·{' '}
+                {e.rooms.length} {e.rooms.length === 1 ? 'hall' : 'halls'}
               </small>
               <LinkButton page="Seat Allocation" id={e.id}>
                 {e.published ? 'View seating' : 'Allocate seats'}

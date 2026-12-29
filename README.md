@@ -4,11 +4,13 @@
 
 Find your desk on a hall map, download a QR seat slip and check your exam schedule. Switch portals to plan seating, handle a hall closure or verify a student at the door.
 
-**[Open the live demo](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/)** · [Try all three portals](#try-all-three-portals) · [Run locally](#run-locally) · [Sample CSV](samples/students.csv)
+**[Open the live demo](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/)** · **[Implementation and demonstration guide](docs/guide.md)** · [Run locally](#run-locally) · [Sample CSV](samples/students.csv)
 
 [![Student dashboard showing Aryan’s next exam in hall A-101, seat C04, with upcoming papers and a calendar](docs/student-dashboard.jpg)](https://ayushkumar-fsd.github.io/Exam-Seat-Finder/)
 
 ## Try all three portals
+
+For a complete walkthrough, [create a three-student exam](docs/guide.md#admin-walkthrough), [find a desk](docs/guide.md#student-walkthrough) and [verify a slip](docs/guide.md#invigilator-walkthrough).
 
 The demo opens as **Aryan Kumar** (`DEMO-CS001`). Use the portal menu in the top right to change roles. Stay in the same browser profile so all three portals see the same records.
 
@@ -45,7 +47,7 @@ When a hall closes, students in unaffected halls keep their seats and slip refer
 The app stores records in `localStorage`. Each tab keeps its selected profile in `sessionStorage`. The live site and a local development server have separate workspaces. Changes stay in that browser profile and do not sync across devices.
 
 - **Keep your edits** with **Admin → account menu → Settings → Back up data**. Use **Restore backup** to load a saved JSON file. Clearing site data or choosing **Reset demo data** removes local edits.
-- **Prepare for offline use** by opening the deployed app online first. The service worker caches the app while browser storage is available. Download a PDF slip for a separate copy. Camera scanning requires HTTPS or localhost and camera permission.
+- **Prepare for offline use** by opening the deployed app online first. Under your initials → **Settings**, wait for **Ready for offline use**. Save the QR image for scanning or download the PDF for printing. Camera scanning requires HTTPS or localhost and camera permission.
 
 ## Run locally
 
@@ -63,6 +65,7 @@ Open [localhost:3000](http://localhost:3000). The app uses Next.js, React, TypeS
 | Command | Purpose |
 | --- | --- |
 | `npm test` | Test seating, schedule conflicts, imports and saved data |
+| `npm run test:live` | [Test camera scanning and offline use](docs/guide.md#test-and-deploy) on the deployed site with Chromium |
 | `npm run check` | Check TypeScript types |
 | `npm run build` | Export the site to `out/` and prepare the offline cache |
 | `npm start` | Serve the build at [127.0.0.1:4173](http://127.0.0.1:4173/) using Python 3 |
