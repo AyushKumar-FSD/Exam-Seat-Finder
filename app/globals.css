@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 :root {
+  scrollbar-gutter: stable;
   --bg: #f7f8fc;
   --card: #fff;
   --ink: #1b2039;
@@ -47,6 +48,12 @@ body {
     Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+@supports (scrollbar-gutter: stable) {
+  /* The root already reserves the space Radix adds when it locks scrolling. */
+  html body[data-scroll-locked] {
+    margin-right: 0 !important;
+  }
 }
 button,
 summary,
@@ -351,7 +358,7 @@ nav button {
   border-bottom: 2px solid transparent;
   color: var(--slate);
   font-size: 13.5px;
-  font-weight: 525;
+  font-weight: 560;
   white-space: nowrap;
 }
 nav button:hover,
@@ -360,7 +367,6 @@ nav button[aria-current] {
   color: var(--violet);
 }
 nav button[aria-current] {
-  font-weight: 655;
   border-color: currentColor;
 }
 .tools {

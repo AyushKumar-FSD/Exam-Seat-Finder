@@ -3,7 +3,29 @@ import { writeFileSync } from 'node:fs'
 
 const site = process.env.SITE_URL || 'https://ayushkumar-fsd.github.io/Exam-Seat-Finder/'
 test.setTimeout(90_000)
-test.use({ actionTimeout: 15000 })
+test.use({ actionTimeout: 15000, launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } })
+
+test('tab changes keep the header and content aligned', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 735 })
+  await page.goto(site)
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const positions = () =>
+    page.locator('.topbar, nav button, main.content').evaluateAll((elements) =>
+      elements.map((el) => {
+        const { left, width } = el.getBoundingClientRect()
+        return [left, width]
+      }),
+    )
+  const initial = await positions()
+  for (const name of ['My exams', 'Seat map', 'Directions', 'Overview']) {
+    const tab = nav.getByRole('button', { name, exact: true })
+    await tab.click()
+    await expect(tab).toHaveAttribute('aria-current', 'page')
+    expect(await positions()).toEqual(initial)
+  }
+})
 
 async function openScanner(page: Page) {
   await page.getByRole('button', { name: 'Switch portal, Student' }).click()

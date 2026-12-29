@@ -92,6 +92,29 @@ export function Shared() {
                 <p>{a}</p>
               </details>
             ))}
+            <details>
+              <summary>How can I scan a QR code if my phone and laptop have different local storage?</summary>
+              <p>
+                Each browser creates its own seat references. The scanner needs the same reference as the
+                student's slip.
+              </p>
+              <p>
+                <strong>Scan with the laptop webcam.</strong> On the laptop, open Student → My exams,
+                select the exam and choose Save QR image. Send the PNG to your phone and open it full screen.
+                Use the same laptop browser to scan it.
+              </p>
+              <p>
+                <strong>Scan with the phone camera.</strong> On the laptop, open Admin → initials → Settings →
+                Back up data. Transfer the JSON file to your phone. <strong>Back up any phone edits first</strong>
+                {' '}because restoring replaces the phone's workspace. In the phone's Admin settings, choose
+                Restore backup and select the file. Display the student's slip on the laptop.
+              </p>
+              <p>
+                On the scanning device, switch to the assigned invigilator, check the hall and exam time,
+                then open Verify slip → Start camera. Allow camera access and point it at the other screen.
+                Attendance stays on the device where you record it.
+              </p>
+            </details>
           </div>
           <section className="card pad stack">
             <h2 className="row">
