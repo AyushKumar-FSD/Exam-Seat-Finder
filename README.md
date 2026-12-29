@@ -1,248 +1,59 @@
-# 🎓 Exam Seat Finder
+# SeatFinder · Exam Seat Finder 2.0
 
-A lightweight and responsive **Exam Seat Finder** web application built using **HTML, CSS, JavaScript, Bootstrap, and Local Storage**. The application enables students to securely view their allotted examination seat details while providing an administrator interface to search student records quickly.
+A browser-only demonstration of exam scheduling, seat allocation and attendance by Ayush Kumar. The sample campus, students and staff are fictional. This independent portfolio project has no institutional affiliation.
 
-> **Note:** This is a personal project developed for learning and portfolio purposes. It is not affiliated with or developed for any educational institution.
+![Illustration of the SeatFinder demo campus](public/campus.svg)
 
----
+## Run locally
 
-## ✨ Features
+Use Node.js 22 and npm. Clone the repository, install locked dependencies and start development.
 
-### 👨‍🎓 Student Module
-
-* Secure login using USN and password
-* Authentication using JavaScript
-* View allotted examination details:
-
-  * Student Name
-  * USN
-  * Hall
-  * Block
-  * Seat Number
-* Session management using Local Storage
-* Logout functionality
-
-### 👨‍💼 Admin Module
-
-* Secure administrator login
-* Search students by:
-
-  * USN
-  * Student Name
-* View complete seat allotment details
-* Instant search results
-* Logout functionality
-
-### 🎨 User Interface
-
-* Responsive design with Bootstrap 5
-* Clean and modern UI
-* Fixed header and footer
-* Mobile-friendly layout
-* Smooth hover animations and transitions
-
----
-
-## 🛠️ Tech Stack
-
-* HTML5
-* CSS3
-* JavaScript (ES6)
-* Bootstrap 5
-* Browser Local Storage
-
----
-
-## 📁 Project Structure
-
-```text
-Exam-Seat-Finder/
-│
-├── index.html                # Home page
-├── student-login.html        # Student login page
-├── student-dashboard.html    # Student dashboard
-├── admin-login.html          # Admin login page
-├── admin-dashboard.html      # Admin dashboard
-│
-├── style.css                 # Shared styles
-├── data.js                   # Student and admin data
-├── n.jpg                     # Logo image
-│
-└── README.md
-```
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-* A modern web browser (Chrome, Firefox, Edge, etc.)
-* Visual Studio Code (recommended)
-* Live Server extension (optional but recommended)
-
-### Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/<your-username>/Exam-Seat-Finder.git
-```
-
-Navigate to the project directory:
-
-```bash
+```sh
+git clone https://github.com/AyushKumar-FSD/Exam-Seat-Finder.git
 cd Exam-Seat-Finder
+npm ci
+npm run dev
 ```
 
----
+Open [localhost on port 3000](http://localhost:3000). No API keys, account creation, database or environment variables are required. The original static prototype is preserved under [legacy](legacy/).
 
-## ▶️ Running the Project
+## Try all three portals
 
-### Method 1: Open Directly
+SeatFinder opens as Aryan Kumar (demo USN `DEMO-CS001`) on first use. The top-right portal menu switches between the three demo roles. Choose **Find a profile** to search by name, USN or staff ID. Select your initials for settings, help, dark mode or logout.
 
-Simply open the `index.html` file in your preferred web browser.
+1. **Student** — Open the next exam, view the highlighted desk, follow the campus guide and save a PDF. Select **Seat slip** on the overview or open any entry in **My exams** for its QR code, reference and calendar file.
+2. **Invigilator** — Choose the first sample invigilator and the same exam. In **Verify slip**, paste the reference, upload a QR image or use the camera. Check the student ID, then open **Attendance** to see the roster and mark students present or absent.
+3. **Admin** — Open **Seating** and choose **Close a hall**. Review the number of moved students, resolve any remaining conflicts and publish. Switch back to the student to see the revised seat and notification. Previous references for moved seats expire.
+4. **Create an exam** — Select **Exams → New session**. Filter by department or semester, select a paper and assign the matching group. Repeat to register other papers at the same time. Select halls and save a draft. Assign staff in **More → Invigilators**, then preview and publish the plan in **Seating**. Open **More → Reports** to export room sheets, duty lists, attendance, department records, unassigned students and door notices.
+5. **Admin → Initials → Settings** — Download a JSON backup, restore a validated backup or reset the workspace. Resetting replaces all demo edits with fresh dates relative to today.
 
-### Method 2: Using Live Server
+The sample workspace contains 500 students, 6 departments, 3 buildings, 15 halls, 48 subjects, 12 sessions and 20 staff. Each student has a different paper in every sample session. Times use the browser's local time zone. Campus directions are an illustrative diagram. The camera requires localhost or HTTPS and browser permission.
 
-1. Open the project in Visual Studio Code.
-2. Install the **Live Server** extension.
-3. Right-click on `index.html`.
-4. Select **Open with Live Server**.
+## Spreadsheet import
 
----
+Use [the example file](samples/students.csv) or the template under Admin → Students → Import. CSV and the first sheet of an XLSX workbook are accepted up to 3 MB. Use the six columns in the order shown. The department must already exist. Correct errors in the preview before importing. Importing new students leaves existing exam registrations unchanged.
 
-## 🔐 Authentication
+## Allocation rules
 
-### Student Login
+- **Sequential** fills hall desks in order by group.
+- **Alternate** prefers larger waiting groups while avoiding matching papers and departments at adjacent desks.
+- **Strict** skips any placement with the same subject immediately to the left, right, front or back. The algorithm is greedy and can leave students unassigned even when a different layout would fit. Add another hall, move students, or change the rule and preview again.
+- Blocked desks are excluded. Accessible desks are reserved for students who need them. Each student gets one paper per session. Overlapping sessions cannot share students, halls or staff. Manual swaps and bulk plans pass through the same validation.
+- Emergency moves retain existing seats in unaffected halls. Publication checks for missing assignments and collisions, then saves the complete plan in one local write.
 
-Students log in using their **USN** and **password**. After successful authentication, the application stores the logged-in student's USN in Local Storage and redirects them to the Student Dashboard.
+## Data, testing and offline access
 
-### Admin Login
+The Next.js and TypeScript app renders entirely in the browser. [lib/model.ts](lib/model.ts) holds validation and seating logic, [lib/seed.ts](lib/seed.ts) supplies fixtures and [lib/files.ts](lib/files.ts) handles QR, ICS, CSV, Excel and PDF output. The interface uses Tailwind CSS, Radix dialogs, Lucide icons, local Inter fonts and original SVG artwork.
 
-The administrator logs in using predefined credentials. Once authenticated, the admin can search for students using either their USN or name.
-
----
-
-## 📋 Sample Credentials
-
-### Admin
-
-```text
-Username: admin
-Password: admin123
+```sh
+npm test
+npm run check
+npm run build
+npm start
 ```
 
-### Students
+The production build exports a static site to `out/`. The optional `npm start` preview uses Python 3 at [127.0.0.1 on port 4173](http://127.0.0.1:4173/). Any static host serving `out/` at the site root works. The production service worker caches the interface and export libraries after the first successful online load. Offline support depends on browser caching. Download a seat slip for an independent copy.
 
-| USN        | Password |
-| ---------- | -------- |
-| NNM24CS312 | 12345    |
-| NNM24CS317 | abcd     |
-| NNM24CS309 | pass309  |
-| NNM24CS777 | sneha777 |
-| NNM24CS399 | rohan399 |
+The shared record is `esf_workspace_v2` in localStorage. Theme preference is stored separately. Session storage keeps each tab’s demo identity. Port, hostname and browser profile determine which data you see. Clearing site data deletes the workspace. Back up before changing origins or resetting. Keep only fictional records here. The role picker simulates permissions and anyone with local access can read or change the data. There is no remote authentication, cross-device sync, or production privacy guarantee.
 
----
-
-## 📸 Screenshots
-
-Add screenshots of the following pages to make the repository more informative:
-
-* Home Page
-* Student Login
-* Student Dashboard
-* Admin Login
-* Admin Dashboard
-
-Example:
-
-```
-screenshots/
-├── home.png
-├── student-login.png
-├── student-dashboard.png
-├── admin-login.png
-└── admin-dashboard.png
-```
-
----
-
-## 📌 Future Enhancements
-
-* Database integration (MySQL/MongoDB)
-* Backend authentication
-* Password hashing
-* Student registration module
-* Dynamic seat allocation
-* Admin CRUD operations
-* Export seat allotments to PDF/Excel
-* Role-based access control
-* Forgot password functionality
-* Advanced search filters
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome!
-
-If you'd like to improve this project:
-
-1. Fork the repository.
-2. Create a new feature branch.
-
-```bash
-git checkout -b feature/your-feature
-```
-
-3. Commit your changes.
-
-```bash
-git commit -m "Add your feature"
-```
-
-4. Push your branch.
-
-```bash
-git push origin feature/your-feature
-```
-
-5. Open a Pull Request.
-
----
-
-## 🍴 Forking the Repository
-
-To create your own copy of this project:
-
-1. Click the **Fork** button on GitHub.
-2. Clone your fork.
-
-```bash
-git clone https://github.com/<your-username>/Exam-Seat-Finder.git
-```
-
-3. Start making your own modifications.
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**.
-
-Feel free to use, modify and distribute this project under the terms of the license.
-
----
-
-## 👨‍💻 Author
-
-**Ayush Kumar**
-
-GitHub: https://github.com/AyushKumar-FSD
-
----
-
-## ⭐ Support
-
-If you found this project useful, consider giving it a ⭐ on GitHub. It helps others discover the project and motivates future improvements.
+[MIT License](LICENSE)
