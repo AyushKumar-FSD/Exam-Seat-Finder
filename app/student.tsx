@@ -95,7 +95,7 @@ function Hero({ exam, open }: { exam: Exam; open: () => void }) {
   const { go } = useApp()
   return (
     <section className="hero">
-      <div className="art" aria-hidden="true" />
+      <div className="art" style={{ backgroundImage: "url('./campus.svg')" }} aria-hidden="true" />
       <div className="hero-content">
         <div className="row">
           <div className="next-label">

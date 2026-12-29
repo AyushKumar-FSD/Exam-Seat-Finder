@@ -65,7 +65,7 @@ const userKey = 'esf_profile'
 function Brand() {
   return (
     <span className="brand">
-      <img width="37" height="37" src="/icon.svg" alt="" />
+      <img width="37" height="37" src="./icon.svg" alt="" />
       <span>{appName}</span>
     </span>
   )
@@ -196,7 +196,7 @@ export default function Home() {
     window.addEventListener('storage', refresh)
     if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
       navigator.serviceWorker
-        .register('/sw.js')
+        .register('./sw.js')
         .catch(() => flash('Offline access unavailable. Download a seat slip before leaving.'))
     }
     const tick = setInterval(() => setNow(new Date()), 30000)

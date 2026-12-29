@@ -436,7 +436,7 @@ nav button[aria-current] {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url(/campus.svg) right bottom / auto 98% no-repeat;
+  background: right bottom / auto 98% no-repeat;
   mask-image: linear-gradient(90deg, transparent 37%, black 60%);
 }
 
