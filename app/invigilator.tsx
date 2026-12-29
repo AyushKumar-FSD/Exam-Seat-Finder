@@ -30,14 +30,16 @@ import { Export } from './people'
 function Scanner({ verify }: { verify: (value: string) => void }) {
   const { flash } = useApp()
   const video = useRef<HTMLVideoElement>(null)
+  const upload = useRef<File | null>(null)
   const [camera, set] = useState(false)
   const [ref, edit] = useState('')
   async function read(frame: ImageBitmap | HTMLVideoElement, w: number, h: number) {
+    if (!w || !h) return
     const { default: scan } = await import('jsqr')
     const canvas = document.createElement('canvas')
     const scale = Math.min(1, 1300 / Math.max(w, h))
-    canvas.width = w * scale
-    canvas.height = h * scale
+    canvas.width = Math.max(1, Math.round(w * scale))
+    canvas.height = Math.max(1, Math.round(h * scale))
     const ctx = canvas.getContext('2d')!
     ctx.drawImage(frame, 0, 0, canvas.width, canvas.height)
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
@@ -50,12 +52,22 @@ function Scanner({ verify }: { verify: (value: string) => void }) {
       task: ReturnType<typeof setTimeout>
     async function start() {
       try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          flash('Camera access requires HTTPS or localhost and a supported browser. Try a QR image.')
+          set(false)
+          return
+        }
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
         if (stopped) {
           stream.getTracks().forEach((t) => t.stop())
           return
         }
         const player = video.current!
+        stream.getVideoTracks()[0].onended = () => {
+          if (stopped) return
+          flash('Camera disconnected. Try again or upload a QR image.')
+          set(false)
+        }
         player.srcObject = stream
         await player.play()
         async function detect() {
@@ -69,14 +81,21 @@ function Scanner({ verify }: { verify: (value: string) => void }) {
             }
             if (!stopped) task = setTimeout(detect, 400)
           } catch {
+            if (stopped) return
             flash('Camera scan failed. Try an image or reference.')
             set(false)
           }
         }
         detect()
-      } catch {
+      } catch (err) {
         if (!stopped) {
-          flash('Camera unavailable. Check permission or upload a QR image.')
+          const reason = err instanceof DOMException ? err.name : ''
+          const message =
+            reason === 'NotAllowedError' ? 'Camera permission denied.' :
+            reason === 'NotFoundError' ? 'No camera found.' :
+            reason === 'NotReadableError' ? 'Camera busy or disconnected.' :
+            'Camera unavailable.'
+          flash(message + ' Upload a QR image or enter the reference.')
           set(false)
         }
       }
@@ -95,6 +114,7 @@ function Scanner({ verify }: { verify: (value: string) => void }) {
         <button
           className="outline"
           onClick={() => {
+            upload.current = null
             verify('')
             edit('')
             set(!camera)
@@ -110,21 +130,29 @@ function Scanner({ verify }: { verify: (value: string) => void }) {
             type="file"
             accept="image/*"
             onChange={async (e) => {
-              const file = e.target.files?.[0]
-              e.target.value = ''
+              const input = e.currentTarget
+              const file = input.files?.[0]
+              input.value = ''
               if (!file) return
+              upload.current = file
               set(false)
               verify('')
               edit('')
+              let bitmap: ImageBitmap | undefined
               try {
                 if (file.size > 10000000) throw Error('Use an image smaller than 10 MB.')
-                const bitmap = await createImageBitmap(file)
+                bitmap = await createImageBitmap(file)
                 const code = await read(bitmap, bitmap.width, bitmap.height)
-                bitmap.close()
+                if (!input.isConnected || upload.current !== file) return
                 if (!code) throw Error('No QR code found. Crop the image around the code.')
                 verify(code)
               } catch (err) {
-                flash(errorMessage(err))
+                if (input.isConnected && upload.current === file) {
+                  flash(err instanceof DOMException ? 'Use a readable QR image, such as PNG or JPG.' : errorMessage(err))
+                }
+              } finally {
+                bitmap?.close()
+                if (upload.current === file) upload.current = null
               }
             }}
           />
@@ -135,6 +163,7 @@ function Scanner({ verify }: { verify: (value: string) => void }) {
         className="stack"
         onSubmit={(e) => {
           e.preventDefault()
+          upload.current = null
           set(false)
           verify(ref.trim())
         }}
@@ -146,6 +175,8 @@ function Scanner({ verify }: { verify: (value: string) => void }) {
             placeholder="ESF2-…"
             value={ref}
             onChange={(e) => {
+              upload.current = null
+              set(false)
               verify('')
               edit(e.target.value)
             }}

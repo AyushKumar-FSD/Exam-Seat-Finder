@@ -134,9 +134,9 @@ function Hero({ exam, open }: { exam: Exam; open: () => void }) {
 function Details({ exam, close }: { exam: Exam; close: () => void }) {
   const { db, user, go } = useApp()
   const { seat, code, title, download } = usePaper(exam)
-  const [url, set] = useState('')
+  const [url, set] = useState<string | null>('')
   useEffect(() => {
-    qr(ticket(seat)).then(set)
+    qr(ticket(seat)).then(set, () => set(null))
   }, [seat.token])
   return (
     <Modal title="Seat slip" close={close}>
@@ -156,7 +156,16 @@ function Details({ exam, close }: { exam: Exam; close: () => void }) {
               {db.students.find((s) => s.id === user.id)?.name} · {user.id}
             </b>
             <small>{ticket(seat)}</small>
-            <small>Show this QR code and your student ID at the entrance.</small>
+            <small>
+              {url === null
+                ? 'QR unavailable. Show the reference above and your student ID.'
+                : 'Show this QR code and your student ID at the entrance.'}
+            </small>
+            {url && (
+              <a className="link mt-1" href={url} download={code + '-' + user.id + '-qr.png'}>
+                Save QR image
+              </a>
+            )}
           </div>
         </div>
         <div className="grid-two slip-actions">

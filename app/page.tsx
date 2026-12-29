@@ -146,6 +146,7 @@ export default function Home() {
   const [examId, setExam] = useState('')
   const [profile, setProfile] = useState(false)
   const [dark, setDark] = useState(false)
+  const [offlineStatus, setOfflineStatus] = useState('Offline access unavailable')
   const [now, setNow] = useState(() => new Date())
   const [failure, setFailure] = useState('')
   const [message, setMessage] = useState('')
@@ -194,15 +195,31 @@ export default function Home() {
       }
     }
     window.addEventListener('storage', refresh)
-    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker
-        .register('./sw.js')
-        .catch(() => flash('Offline access unavailable. Download a seat slip before leaving.'))
-    }
     const tick = setInterval(() => setNow(new Date()), 30000)
     return () => {
       clearInterval(tick)
       window.removeEventListener('storage', refresh)
+    }
+  }, [])
+  useEffect(() => {
+    const worker = process.env.NODE_ENV === 'production' && navigator.serviceWorker
+    if (worker) {
+      const update = () =>
+        setOfflineStatus(worker.controller ? 'Ready for offline use' : 'Preparing offline access…')
+      const failed = () => {
+        if (worker.controller) return
+        setOfflineStatus('Offline access unavailable')
+        flash('Offline access unavailable. Download a seat slip before leaving.')
+      }
+      update()
+      worker.addEventListener('controllerchange', update)
+      worker.register('./sw.js').then((registration) => {
+        const installing = registration.installing
+        installing?.addEventListener('statechange', () => {
+          if (installing.state === 'redundant') failed()
+        })
+      }, failed)
+      return () => worker.removeEventListener('controllerchange', update)
     }
   }, [])
   useEffect(() => {
@@ -322,6 +339,7 @@ export default function Home() {
         user,
         now,
         dark,
+        offlineStatus,
         toggleTheme,
         save,
         restore,

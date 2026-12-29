@@ -9,6 +9,7 @@ type Context = {
   user: Profile
   now: Date
   dark: boolean
+  offlineStatus: string
   toggleTheme: () => void
   save: (text: string, edit: (db: DB) => void) => boolean
   restore: (data: DB) => void

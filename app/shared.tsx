@@ -18,7 +18,7 @@ import { filePrefix } from '../lib/brand'
 import { useApp, Confirm, Modal, Heading, Empty, timestamp, errorMessage } from './ui'
 
 export function Shared() {
-  const { db, now, user, go, page, save, flash, restore, findProfile, toggleTheme, dark } = useApp()
+  const { db, now, user, go, page, save, flash, restore, findProfile, toggleTheme, dark, offlineStatus } = useApp()
   const [backup, setBackup] = useState<DB>()
   const [body, set] = useState('')
   const visible = (n: DB['notices'][number]) => n.to === user.id || n.to === 'ALL'
@@ -181,6 +181,7 @@ export function Shared() {
             <p>
               {db.students.length} students · {db.exams.length} exam sessions · {db.halls.length} halls
             </p>
+            <p role="status">{offlineStatus}</p>
           </div>
           <p>
             Demo records are shared between portals in this browser. Use fictional data only. Clearing site

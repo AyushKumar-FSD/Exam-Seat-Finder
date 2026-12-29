@@ -3,17 +3,12 @@ import { writeFileSync } from 'node:fs'
 
 const site = process.env.SITE_URL || 'https://ayushkumar-fsd.github.io/Exam-Seat-Finder/'
 test.setTimeout(90_000)
+test.use({ actionTimeout: 15000 })
 
 async function openScanner(page: Page) {
   await page.getByRole('button', { name: 'Switch portal, Student' }).click()
   await page.getByRole('menuitem', { name: 'Invigilator' }).click()
   await page.getByRole('button', { name: 'Verify slip', exact: true }).click()
-}
-
-async function slipImage(page: Page) {
-  const src = await page.getByAltText('Seat verification QR').getAttribute('src')
-  expect(src).toMatch(/^data:image\/png;base64,/)
-  return { name: 'slip.png', mimeType: 'image/png', buffer: Buffer.from(src!.split(',')[1], 'base64') }
 }
 
 test('scan the student slip with a virtual camera', async ({ page, context }, testInfo) => {
@@ -40,14 +35,18 @@ test('scan the student slip with a virtual camera', async ({ page, context }, te
   ]))
   // Start the virtual camera only once its input exists. Reuse the same demo seat references.
   const browser = await chromium.launch({
-    args: ['--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + video],
+    args: [
+      '--use-fake-device-for-media-stream',
+      '--use-fake-ui-for-media-stream',
+      '--use-file-for-fake-video-capture=' + video,
+    ],
   })
   try {
-    const scanner = await browser.newPage({ storageState: await context.storageState(), permissions: ['camera'] })
+    const scanner = await browser.newPage({ storageState: await context.storageState() })
     await scanner.goto(site)
     await openScanner(scanner)
     await scanner.getByRole('button', { name: 'Start camera' }).click()
-    const result = scanner.getByText(/Matches this session|Camera unavailable|Camera scan failed|No match\./)
+    const result = scanner.getByText(/Matches this session|No match\./).or(scanner.getByRole('status'))
     await expect(result).toContainText('Matches this session and hall', { timeout: 15000 })
     await expect(scanner.getByText('DEMO-CS001 · CS501 · Seat C04')).toBeVisible()
     await expect(scanner.locator('video')).toHaveCount(0)
@@ -60,12 +59,16 @@ test('reload offline, generate a QR and PDF, verify the image and retain attenda
   await page.goto(site)
   const slip = page.getByRole('button', { name: 'Seat slip' })
   await expect(slip).toBeVisible()
-  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+  await page.getByRole('button', { name: 'Account, Aryan Kumar' }).click()
+  await page.getByRole('menuitem', { name: 'Settings' }).click()
+  await expect(page.getByText('Ready for offline use')).toBeVisible({ timeout: 45000 })
   await context.setOffline(true)
   const response = await page.reload()
   expect(response?.fromServiceWorker()).toBe(true)
   await slip.click()
-  const file = await slipImage(page)
+  const image = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Save QR image' }).click()
+  const file = await (await image).path()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download PDF' }).click()
   const pdf = await download
@@ -79,7 +82,7 @@ test('reload offline, generate a QR and PDF, verify the image and retain attenda
   await attendance.click()
   await page.getByRole('option', { name: 'Present', exact: true }).click()
   await page.getByRole('combobox', { name: 'Exam session' }).click()
-  await page.getByRole('option', { name: /CS502/ }).click()
+  await page.getByRole('option').filter({ hasText: 'CS502' }).click()
   await page.getByLabel('QR image').setInputFiles(file)
   await expect(page.getByText('No match.', { exact: false })).toBeVisible()
   await expect(attendance).toHaveCount(0)
